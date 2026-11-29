@@ -45,3 +45,5 @@ loguru==0.7.2
 
 # Compatibility with FAISS 1.8 wheels
 numpy<2
+
+pyarrow==17.0.0
