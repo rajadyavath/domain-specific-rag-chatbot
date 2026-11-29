@@ -44,6 +44,20 @@ The paper-scoped retrieval benchmark covered 159 papers and 11,273 chunks: Recal
 
 See [experiment report](docs/scientific-rag-experiment.md) and [integration results](results/).
 
+## Visual experiment evidence
+
+These charts visualize recorded results, not simulated terminal screenshots.
+
+![QA benchmark](docs/evidence/qa-performance.svg)
+
+![Retrieval benchmark](docs/evidence/retrieval.svg)
+
+![FastAPI latency](docs/evidence/api-latency.svg)
+
+![Regression tests](docs/evidence/regression-tests.svg)
+
+Sources: [experiment report](docs/scientific-rag-experiment.md), [API validation JSON](results/api_validation_results.json), [pytest output](results/final_regression_tests.txt), and [successful release CI run](https://github.com/rajadyavath/domain-specific-rag-chatbot/actions/runs/46287167135).
+
 ## Run locally or on a GPU notebook
 
 The validated environment was Linux, Python 3.13 and two Tesla T4 GPUs. Windows inference was not reliably validated. Use a compatible CUDA-enabled PyTorch installation and the package versions in [requirements-validated.txt](requirements-validated.txt) as a reference. This snapshot is not a portable lockfile; the older requirements.txt is retained for historical compatibility and is not the validated optimized environment.
