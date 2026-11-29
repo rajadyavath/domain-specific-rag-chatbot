@@ -1,4 +1,4 @@
-# Scientific RAG & QLoRA — Domain-Specific Document Assistant
+# LLM Fine-Tuning & RAG-Based Domain-Specific Chatbot
 
 A scientific PDF question-answering system combining hybrid retrieval, cross-encoder reranking, Gemma 2 2B Instruct and advisory natural language inference (NLI). Includes a trained-adapter workflow and a FastAPI REST interface.
 
@@ -51,7 +51,6 @@ The validated environment was Linux, Python 3.13 and two Tesla T4 GPUs. Windows 
 ```bash
 git clone https://github.com/rajadyavath/domain-specific-rag-chatbot.git
 cd domain-specific-rag-chatbot
-git checkout scientific-rag-final
 # Install CUDA PyTorch appropriate to your platform first.
 # Install the remaining validated packages in your environment.
 hf auth login
