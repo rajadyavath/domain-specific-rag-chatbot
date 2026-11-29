@@ -1,0 +1,62 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /kaggle/working/scientific_rag
+plugins: anyio-4.15.1, langsmith-0.14.12, platformdirs-4.13.5, typeguard-4.6.0
+collecting ... collected 30 items
+
+tests/test_answer_verifier_repair.py::test_extract_claims_splits_sentences PASSED [  3%]
+tests/test_answer_verifier_repair.py::test_supported_claim_returns_source_document PASSED [  6%]
+tests/test_answer_verifier_repair.py::test_unsupported_claim_is_rejected PASSED [ 10%]
+tests/test_answer_verifier_repair.py::test_mixed_claims_reject_entire_answer PASSED [ 13%]
+tests/test_answer_verifier_repair.py::test_citation_and_heading_are_not_claims PASSED [ 16%]
+tests/test_answer_verifier_repair.py::test_windows_do_not_combine_unrelated_sources PASSED [ 20%]
+tests/test_answer_verifier_repair.py::test_windows_use_document_order_not_retrieval_order PASSED [ 23%]
+tests/test_claim_selection.py::test_partial_claim_selection_preserves_only_relevant_verified_sources PASSED [ 26%]
+tests/test_claim_selection.py::test_fallback_requires_verification PASSED [ 30%]
+tests/test_optimized.py::test_default_api_mode PASSED                    [ 33%]
+tests/test_optimized.py::test_invalid_api_mode PASSED                    [ 36%]
+tests/test_optimized.py::test_invalid_top_k[0] PASSED                    [ 40%]
+tests/test_optimized.py::test_invalid_top_k[100] PASSED                  [ 43%]
+tests/test_optimized.py::test_pipeline_default_mode PASSED               [ 46%]
+tests/test_optimized.py::test_generation_budget PASSED                   [ 50%]
+tests/test_optimized.py::test_context_budget PASSED                      [ 53%]
+tests/test_optimized.py::test_abstention_detection PASSED                [ 56%]
+tests/test_optimized.py::test_supported_evidence PASSED                  [ 60%]
+tests/test_optimized.py::test_uncertain_evidence PASSED                  [ 63%]
+tests/test_optimized.py::test_abstained_evidence PASSED                  [ 66%]
+tests/test_optimized.py::test_context_respects_budget PASSED             [ 70%]
+tests/test_pipeline.py::TestChunker::test_returns_documents PASSED       [ 73%]
+tests/test_pipeline.py::TestChunker::test_metadata_preserved PASSED      [ 76%]
+tests/test_pipeline.py::TestChunker::test_chunk_size_respected PASSED    [ 80%]
+tests/test_pipeline.py::TestChunker::test_empty_pages_returns_empty PASSED [ 83%]
+tests/test_pipeline.py::TestBM25Retriever::test_retrieves_relevant_docs PASSED [ 86%]
+tests/test_pipeline.py::TestBM25Retriever::test_returns_k_docs PASSED    [ 90%]
+tests/test_pipeline.py::TestBM25Retriever::test_bm25_score_in_metadata PASSED [ 93%]
+tests/test_pipeline.py::TestPromptTemplate::test_prompt_formats_correctly PASSED [ 96%]
+tests/test_pipeline.py::TestPromptTemplate::test_prompt_has_required_variables PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../usr/local/lib/python3.13/dist-packages/fitz/__init__.py:17
+  /usr/local/lib/python3.13/dist-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+src/retrieval/vector_store.py:14
+  /kaggle/working/scientific_rag/src/retrieval/vector_store.py:14: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+    from langchain_community.vectorstores import FAISS
+
+src/retrieval/bm25_retriever.py:20
+  /kaggle/working/scientific_rag/src/retrieval/bm25_retriever.py:20: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class BM25Retriever(BaseRetriever):
+
+src/retrieval/hybrid_retriever.py:20
+  /kaggle/working/scientific_rag/src/retrieval/hybrid_retriever.py:20: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class HybridRetriever(BaseRetriever):
+
+../../../usr/local/lib/python3.13/dist-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.13/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 30 passed, 18 warnings in 11.23s =======================
+

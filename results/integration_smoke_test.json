@@ -1,0 +1,242 @@
+[
+  {
+    "mode": "base",
+    "question": "What is the purpose of FAISS?",
+    "answer": "FAISS performs dense vector similarity search.",
+    "verification_status": "supported",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      }
+    ],
+    "generation": {
+      "prediction": "FAISS performs dense vector similarity search.",
+      "input_tokens": 300,
+      "output_tokens": 11,
+      "latency_seconds": 1.349,
+      "peak_vram_mib": 2303.97
+    },
+    "total_seconds": 1.4684099209999886
+  },
+  {
+    "mode": "base",
+    "question": "What does QLoRA use?",
+    "answer": "QLoRA uses a quantized base language model with trainable low-rank adapters.",
+    "verification_status": "uncertain",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "QLoRA uses a quantized base language model with trainable low-rank adapters.",
+      "input_tokens": 299,
+      "output_tokens": 21,
+      "latency_seconds": 1.295,
+      "peak_vram_mib": 2303.83
+    },
+    "total_seconds": 1.3737482910000836
+  },
+  {
+    "mode": "base",
+    "question": "Which quantization method does the experimental model use?",
+    "answer": "The experimental model uses 4-bit NF4 quantization with double quantization.",
+    "verification_status": "uncertain",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "The experimental model uses 4-bit NF4 quantization with double quantization.",
+      "input_tokens": 301,
+      "output_tokens": 18,
+      "latency_seconds": 1.122,
+      "peak_vram_mib": 2305.18
+    },
+    "total_seconds": 1.20268380899995
+  },
+  {
+    "mode": "base",
+    "question": "What is the purpose of Natural Language Inference?",
+    "answer": "Natural Language Inference assesses whether retrieved evidence supports generated claims.",
+    "verification_status": "uncertain",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "Natural Language Inference assesses whether retrieved evidence supports generated claims.",
+      "input_tokens": 301,
+      "output_tokens": 14,
+      "latency_seconds": 0.886,
+      "peak_vram_mib": 2305.18
+    },
+    "total_seconds": 0.9690764599999966
+  },
+  {
+    "mode": "base",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "answer": "I could not find a sufficiently relevant answer in the provided documents.",
+    "verification_status": "abstained",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "I could not find a sufficiently relevant answer in the provided documents.",
+      "input_tokens": 304,
+      "output_tokens": 16,
+      "latency_seconds": 1.009,
+      "peak_vram_mib": 2304.57
+    },
+    "total_seconds": 1.0736859200000026
+  },
+  {
+    "mode": "finetuned",
+    "question": "What is the purpose of FAISS?",
+    "answer": "I could not find a sufficiently relevant answer in the provided documents.",
+    "verification_status": "abstained",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      }
+    ],
+    "generation": {
+      "prediction": "I could not find a sufficiently relevant answer in the provided documents.",
+      "input_tokens": 300,
+      "output_tokens": 14,
+      "latency_seconds": 1.46,
+      "peak_vram_mib": 2303.97
+    },
+    "total_seconds": 1.4875112619999982
+  },
+  {
+    "mode": "finetuned",
+    "question": "What does QLoRA use?",
+    "answer": "quantized base language model with trainable low-rank adapters",
+    "verification_status": "uncertain",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "quantized base language model with trainable low-rank adapters",
+      "input_tokens": 299,
+      "output_tokens": 13,
+      "latency_seconds": 1.351,
+      "peak_vram_mib": 2303.83
+    },
+    "total_seconds": 1.3916637799999307
+  },
+  {
+    "mode": "finetuned",
+    "question": "Which quantization method does the experimental model use?",
+    "answer": "4-bit NF4 quantization with double quantization",
+    "verification_status": "uncertain",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "4-bit NF4 quantization with double quantization",
+      "input_tokens": 301,
+      "output_tokens": 10,
+      "latency_seconds": 1.06,
+      "peak_vram_mib": 2304.1
+    },
+    "total_seconds": 1.1017646469999818
+  },
+  {
+    "mode": "finetuned",
+    "question": "What is the purpose of Natural Language Inference?",
+    "answer": "I could not find a sufficiently relevant answer in the provided documents.",
+    "verification_status": "abstained",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "I could not find a sufficiently relevant answer in the provided documents.",
+      "input_tokens": 301,
+      "output_tokens": 14,
+      "latency_seconds": 1.487,
+      "peak_vram_mib": 2304.1
+    },
+    "total_seconds": 1.5193115589999024
+  },
+  {
+    "mode": "finetuned",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "answer": "Argentina",
+    "verification_status": "uncertain",
+    "sources": [
+      {
+        "source": "integration_test.pdf",
+        "page": 2
+      },
+      {
+        "source": "integration_test.pdf",
+        "page": 1
+      }
+    ],
+    "generation": {
+      "prediction": "Argentina",
+      "input_tokens": 304,
+      "output_tokens": 2,
+      "latency_seconds": 0.266,
+      "peak_vram_mib": 2304.55
+    },
+    "total_seconds": 0.3117553189999853
+  }
+]

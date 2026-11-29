@@ -74,19 +74,19 @@ class TestChunker:
 class TestBM25Retriever:
     def test_retrieves_relevant_docs(self, sample_chunks):
         retriever = BM25Retriever.from_documents(sample_chunks, k=3)
-        docs = retriever.get_relevant_documents("federated learning")
+        docs = retriever.invoke("federated learning")
         assert len(docs) > 0
         # Top result should be from federated learning paper
         assert any("federated" in d.page_content.lower() for d in docs[:2])
 
     def test_returns_k_docs(self, sample_chunks):
         retriever = BM25Retriever.from_documents(sample_chunks, k=2)
-        docs = retriever.get_relevant_documents("transformer attention")
+        docs = retriever.invoke("transformer attention")
         assert len(docs) <= 2
 
     def test_bm25_score_in_metadata(self, sample_chunks):
         retriever = BM25Retriever.from_documents(sample_chunks, k=3)
-        docs = retriever.get_relevant_documents("privacy differential")
+        docs = retriever.invoke("privacy differential")
         for doc in docs:
             assert "bm25_score" in doc.metadata
 

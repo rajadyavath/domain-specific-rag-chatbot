@@ -42,3 +42,6 @@ nltk==3.9.1
 tqdm==4.66.5
 python-dotenv==1.0.1
 loguru==0.7.2
+
+# Compatibility with FAISS 1.8 wheels
+numpy<2

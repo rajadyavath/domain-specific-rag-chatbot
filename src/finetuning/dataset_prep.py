@@ -19,23 +19,15 @@ from loguru import logger
 
 
 # ── Instruction format for Mistral Instruct ───────────────────────────────────
-INSTRUCTION_TEMPLATE = """<s>[INST] You are an expert research assistant. \
-Use the following context from a research paper to answer the question accurately.
-
-Context:
-{context}
-
-Question: {question} [/INST]
-{answer}</s>"""
-
-
-def format_sample(context: str, question: str, answer: str) -> str:
-    """Format a single training sample in Mistral instruction format."""
-    return INSTRUCTION_TEMPLATE.format(
-        context=context.strip(),
-        question=question.strip(),
-        answer=answer.strip(),
-    )
+def format_sample(context: str, question: str, answer: str, tokenizer=None) -> str:
+    if tokenizer is None:
+        from transformers import AutoTokenizer
+        tokenizer = AutoTokenizer.from_pretrained("TinyLlama/TinyLlama-1.1B-Chat-v1.0")
+    return tokenizer.apply_chat_template([
+        {"role": "system", "content": "Answer only from the supplied document context."},
+        {"role": "user", "content": f"Context:\n{context.strip()}\n\nQuestion: {question.strip()}"},
+        {"role": "assistant", "content": answer.strip()},
+    ], tokenize=False, add_generation_prompt=False)
 
 
 def load_raw_qa_pairs(json_path: str) -> List[Dict]:
@@ -74,12 +66,15 @@ def prepare_dataset(
     if len(qa_pairs) < 2:
         raise ValueError("At least two QA pairs are required for a train/validation split.")
 
+    from transformers import AutoTokenizer
+    import os
+    tokenizer = AutoTokenizer.from_pretrained(os.getenv("BASE_LLM", "TinyLlama/TinyLlama-1.1B-Chat-v1.0"))
     formatted = []
     for pair in tqdm(qa_pairs, desc="Formatting samples"):
         text = format_sample(
             context=pair["context"],
             question=pair["question"],
-            answer=pair["answer"],
+            answer=pair["answer"], tokenizer=tokenizer,
         )
         formatted.append({"text": text})
 
