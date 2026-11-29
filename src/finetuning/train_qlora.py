@@ -10,7 +10,7 @@ Run:
     python -m src.finetuning.train_qlora \
         --train_file data/train_finetune_dataset.jsonl \
         --val_file   data/val_finetune_dataset.jsonl \
-        --output_dir models/mistral-qlora-adapter
+        --output_dir models/tinyllama-qlora-adapter
 """
 
 import argparse
@@ -35,7 +35,7 @@ from loguru import logger
 @dataclass
 class QLoRAConfig:
     # Model
-    base_model: str = "mistralai/Mistral-7B-Instruct-v0.2"
+    base_model: str = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
 
     # LoRA hyperparameters
     lora_r: int = 16              # rank — higher = more capacity, more memory
@@ -76,7 +76,7 @@ def load_model_and_tokenizer(config: QLoRAConfig):
         config.base_model,
         quantization_config=bnb_config,
         device_map="auto",
-        trust_remote_code=True,
+        trust_remote_code=False,
     )
     model.config.use_cache = False           # required for gradient checkpointing
     model.config.pretraining_tp = 1
@@ -173,10 +173,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--train_file", required=True)
     parser.add_argument("--val_file", required=True)
-    parser.add_argument("--output_dir", default="models/mistral-qlora-adapter")
+    parser.add_argument("--output_dir", default="models/tinyllama-qlora-adapter")
+    parser.add_argument("--base_model", default=QLoRAConfig.base_model)
     parser.add_argument("--lora_r", type=int, default=16)
     parser.add_argument("--epochs", type=int, default=3)
     args = parser.parse_args()
 
-    cfg = QLoRAConfig(lora_r=args.lora_r, num_train_epochs=args.epochs)
+    cfg = QLoRAConfig(base_model=args.base_model, lora_r=args.lora_r, num_train_epochs=args.epochs)
     train(args.train_file, args.val_file, args.output_dir, cfg)

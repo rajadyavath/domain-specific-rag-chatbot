@@ -1,147 +1,104 @@
-# LLM Fine-Tuning & RAG-Based Technical Documentation Assistant
+# Scientific RAG & QLoRA — Domain-Specific Document Assistant
 
-A document-grounded question-answering application for technical manuals, engineering references, and other domain-specific PDF documents.
+A scientific PDF question-answering system combining hybrid retrieval, cross-encoder reranking, Gemma 2 2B Instruct and advisory natural language inference (NLI). Includes a trained-adapter workflow and a FastAPI REST interface.
 
-> **Project provenance:** This repository is an adapted and extended implementation based on [`chulparyuvraj/rag-document-qa`](https://github.com/chulparyuvraj/rag-document-qa). The upstream MIT licence and copyright notice are retained in `LICENSE`. See [Acknowledgements](#acknowledgements).
+## Highlights
 
-## Current implementation
-
-- PDF text extraction with PyMuPDF.
-- Recursive text chunking with source and page metadata.
-- Dense semantic retrieval using sentence-transformer embeddings and FAISS.
-- Sparse keyword retrieval using BM25.
-- Reciprocal Rank Fusion (RRF) to combine dense and sparse results.
-- Context-grounded answer generation using a configurable Hugging Face causal language model.
-- FastAPI endpoints for health checks, question answering, PDF upload, and document listing.
-- A QLoRA fine-tuning script and dataset preparation utilities (training has to be run separately; no trained adapter is bundled).
+- PDF ingestion, 512-character chunks with 64-character overlap and page metadata.
+- MiniLM embeddings, FAISS dense retrieval, BM25 lexical retrieval and reciprocal rank fusion.
+- Cross-encoder reranking and a bounded 896-token prompt.
+- 4-bit NF4 Gemma inference with optional QLoRA adapter.
+- Dynamic PDF uploads, source passages and advisory evidence status.
+- 30 regression tests passed in the validated Kaggle environment.
 
 ## Architecture
 
-```text
-Technical PDF documents
-          |
-          v
-  PyMuPDF extraction
-          |
-          v
-  Recursive chunking + provenance metadata
-          |
-          +------------------------+
-          |                        |
-          v                        v
- Sentence embeddings             BM25 index
-          |                        |
-          v                        |
-     FAISS index                  |
-          |                        |
-          +-----------+------------+
-                      |
-                      v
-              Reciprocal Rank Fusion
-                      |
-                      v
-                Top-k context
-                      |
-                      v
-          Grounded prompt + Hugging Face LLM
-                      |
-                      v
-                  FastAPI
+```mermaid
+flowchart TD
+  PDF[PDF documents] --> C[PyMuPDF and chunking]
+  C --> F[FAISS index]
+  C --> B[BM25 index]
+  Q[Question] --> F
+  Q --> B
+  F --> R[Reciprocal rank fusion]
+  B --> R
+  R --> X[Cross-encoder reranking]
+  X --> P[Bounded context prompt]
+  P --> G[Gemma 2 base or QLoRA mode]
+  G --> N[Advisory NLI assessment]
+  N --> A[Answer and source passages]
+```
+
+## Measured results
+
+QLoRA training completed on 2,000 QASPER examples using a Tesla T4. Evaluation used 200 held-out questions.
+
+| Evaluation | Base F1 | Fine-tuned F1 | Base exact match | Fine-tuned exact match |
+|---|---:|---:|---:|---:|
+| Supplied evidence | 35.79% | 57.54% | 3% | 33.5% |
+| Retrieved evidence | 47.90% | 42.90% | 18.5% | 24.5% |
+
+Fine-tuning improved supplied-evidence token F1 by 60.76% relative. It did not improve end-to-end RAG token F1; base mode is therefore the default.
+
+The paper-scoped retrieval benchmark covered 159 papers and 11,273 chunks: Recall@10 75.51%, Hit@10 84.49%, mean base RAG latency 1.82 s.
+
+See [experiment report](docs/scientific-rag-experiment.md) and [integration results](results/).
+
+## Run locally or on a GPU notebook
+
+The validated environment was Linux, Python 3.13 and two Tesla T4 GPUs. Windows inference was not reliably validated. Use a compatible CUDA-enabled PyTorch installation and the package versions in [requirements-validated.txt](requirements-validated.txt) as a reference. This snapshot is not a portable lockfile; the older requirements.txt is retained for historical compatibility and is not the validated optimized environment.
+
+```bash
+git clone https://github.com/rajadyavath/domain-specific-rag-chatbot.git
+cd domain-specific-rag-chatbot
+git checkout scientific-rag-final
+# Install CUDA PyTorch appropriate to your platform first.
+# Install the remaining validated packages in your environment.
+hf auth login
+mkdir -p data/papers
+```
+
+Accept the Gemma model terms on Hugging Face and place at least one text-readable PDF in data/papers. Set ADAPTER_PATH to the extracted trained adapter directory if available; omit it for base-only operation. Adapter weights are not included.
+
+```bash
+export PDF_DIR=data/papers
+export FAISS_INDEX_PATH=indexes/faiss
+uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/docs for Swagger UI. Call POST /load-llm before asking questions.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | Retrieval readiness |
+| POST | /load-llm | Load generation and auxiliary models |
+| POST | /query | Document question answering |
+| POST | /upload | Index a new PDF |
+| GET | /documents | List indexed documents |
+
+```bash
+curl -X POST http://127.0.0.1:8000/load-llm
+curl -X POST http://127.0.0.1:8000/query -H 'Content-Type: application/json' -d '{"question":"What is the purpose of FAISS?","mode":"base","top_k":10,"include_sources":true}'
+curl -X POST http://127.0.0.1:8000/upload -F 'file=@paper.pdf'
+python -m pytest tests -v
 ```
 
 ## Repository layout
 
-```text
-src/
-  ingestion/       PDF extraction and chunking
-  retrieval/       Embeddings, FAISS, BM25, hybrid retrieval
-  pipeline/        Prompt construction and RAG orchestration
-  finetuning/      Dataset preparation and QLoRA training
-  api/             FastAPI routes and Pydantic schemas
-scripts/           Indexing and evaluation commands
-tests/             Unit tests
-notebooks/         Development and demonstration notebooks
-deploy/            Container and Azure deployment examples
-```
+- src/ingestion: PDF extraction and chunking
+- src/retrieval: embeddings, vector store and lexical retrieval
+- src/pipeline/optimized.py: optimized retrieval, generation and NLI
+- src/finetuning: dataset preparation and training utilities
+- src/api: FastAPI endpoints and schemas
+- tests: regression tests
+- results: integration validation evidence
 
-## Setup
+## Limitations and security
 
-Use Python 3.10 or 3.11 for the pinned dependency set. A CUDA-capable GPU is recommended for loading the default 7B model and for QLoRA training.
+NLI status is advisory and returned sources are retrieved context, not guaranteed verified citations. Fine-tuned mode has excessive abstention and can hallucinate. The final test questions were reused across experiments; the benchmark is paper-scoped, not corpus-wide. Production concurrency, public deployment and cold API model loading are not independently validated. The saved adapter and full training/evaluation artifacts are maintained separately. Historical scripts and deployment examples may require updates.
 
-```bash
-git clone <your-repository-url>
-cd <your-repository-folder>
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-```
-
-Set model configuration in `.env` as needed. Do not commit `.env`, access tokens, private documents, model weights, or generated indexes.
-
-## Add documents and build the index
-
-Place PDFs that you are permitted to use in `data/papers/`:
-
-```bash
-python scripts/ingest_docs.py --pdf_dir data/papers --index_path indexes/faiss
-```
-
-The ingestion command requires at least one PDF containing extractable text. The FAISS index is stored locally and is excluded from Git.
-
-## Run the API
-
-```bash
-uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-Open `http://127.0.0.1:8000/docs` for interactive API documentation.
-
-### Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Reports API and pipeline readiness |
-| POST | `/query` | Answers a question using retrieved document context |
-| POST | `/upload` | Validates, extracts, chunks, and indexes a PDF |
-| GET | `/documents` | Lists indexed source documents |
-
-Example query:
-
-```bash
-curl -X POST http://127.0.0.1:8000/query \
-  -H "Content-Type: application/json" \
-  -d '{"question":"What does the selected manual say about the system architecture?","include_sources":true}'
-```
-
-## Fine-tuning status and workflow
-
-The repository includes a QLoRA training implementation and dataset preparation code. It does **not** include a trained adapter or a verified training result. To run fine-tuning, first prepare a domain-specific question-answer dataset in the format expected by `src/finetuning/dataset_prep.py`, then follow the CLI arguments in `src/finetuning/train_qlora.py`.
-
-Only describe fine-tuning as completed after a training run finishes successfully, the adapter is saved, and its use is verified. Keep generated weights out of Git unless there is a specific reason and sufficient storage.
-
-## Evaluation
-
-The evaluation script expects a labelled JSON test set. Run it only after building the index and preparing test examples with correct source filenames. Report measured results from your own run; this repository does not currently publish verified benchmark results.
-
-```bash
-python scripts/evaluate.py --test_file data/test_qa.json
-```
-
-## Configuration
-
-See `.env.example` for the model, index, document-directory, and API settings. The upload limit defaults to 20 MB and can be changed with `MAX_UPLOAD_MB`. Set `CORS_ORIGINS` to a comma-separated list of trusted frontend origins before deployment.
-
-## Security and deployment notes
-
-- Use only documents you have permission to process.
-- Keep secrets in environment variables; never commit `.env`.
-- Restrict CORS origins for any non-local deployment.
-- Put authentication, rate limiting, request logging controls, and storage retention policies in place before exposing the API publicly.
-- FAISS persistence uses LangChain's local serialization. Load index files only from a trusted source.
-- The included Azure deployment files are examples and do not mean this application is currently deployed.
+Keep credentials, private PDFs, model weights and generated indexes out of Git. Load only trusted FAISS indexes. Add authentication, rate limits and storage controls before public deployment.
 
 ## Acknowledgements
 
-This project adapts code and design from [`chulparyuvraj/rag-document-qa`](https://github.com/chulparyuvraj/rag-document-qa), Copyright (c) 2026 Yuvraj Chulpar, under the MIT License. The original licence and copyright notice are preserved in `LICENSE`. Changes in this repository should be documented in its commit history.
+Adapted from [chulparyuvraj/rag-document-qa](https://github.com/chulparyuvraj/rag-document-qa), Copyright (c) 2026 Yuvraj Chulpar, under the MIT License. The original copyright and license are preserved in LICENSE. Gemma model weights have separate terms.

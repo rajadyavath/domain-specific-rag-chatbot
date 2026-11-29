@@ -1,0 +1,315 @@
+{
+  "regression_tests": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "live_queries": [
+    {
+      "request": {
+        "question": "What is the purpose of FAISS?",
+        "mode": "base",
+        "top_k": 10,
+        "include_sources": true
+      },
+      "response": {
+        "mode": "base",
+        "verification_status": "supported",
+        "verification": {
+          "score": 0.9181180000305176,
+          "claims": [
+            {
+              "hypothesis": "FAISS performs dense vector similarity search.",
+              "entailment": 0.9181180000305176,
+              "contradiction": 0.019540222361683846,
+              "neutral": 0.06234179437160492,
+              "evidence": {
+                "text": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+                "metadata": [
+                  {
+                    "source": "integration_test.pdf",
+                    "page": 1,
+                    "total_pages": 2,
+                    "chunk_index": 0,
+                    "chunk_total": 1,
+                    "reranker_score": 3.320215940475464,
+                    "rrf_score": 0.03278688524590164
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "answer": "FAISS performs dense vector similarity search.",
+        "sources": [
+          {
+            "reranker_score": 3.320215940475464,
+            "content": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+            "source": "integration_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03278688524590164
+          },
+          {
+            "reranker_score": -10.381796836853027,
+            "content": "Model Adaptation and Evidence Verification\n    QLoRA uses a quantized base language model with\n    trainable low-rank adapters.\n    The experimental model uses 4-bit NF4 quantization\n    with double quantization.\n    A cross-encoder reranker improves the ordering\n    of retrieved passages.\n    Natural Language Inference assesses whether\n    retrieved evidence supports generated claims.",
+            "source": "integration_test.pdf",
+            "page": 2,
+            "rrf_score": 0.03225806451612903
+          }
+        ],
+        "latency_ms": 847.26
+      }
+    },
+    {
+      "request": {
+        "question": "What does QLoRA use?",
+        "mode": "finetuned",
+        "top_k": 10,
+        "include_sources": true
+      },
+      "response": {
+        "mode": "finetuned",
+        "verification_status": "uncertain",
+        "verification": {
+          "score": 0.17887955904006958,
+          "claims": [
+            {
+              "hypothesis": "quantized base language model with trainable low-rank adapters",
+              "entailment": 0.17887955904006958,
+              "contradiction": 0.03512301295995712,
+              "neutral": 0.7859973907470703,
+              "evidence": {
+                "text": "Model Adaptation and Evidence Verification\n    QLoRA uses a quantized base language model with\n    trainable low-rank adapters.\n    The experimental model uses 4-bit NF4 quantization\n    with double quantization.\n    A cross-encoder reranker improves the ordering\n    of retrieved passages.\n    Natural Language Inference assesses whether\n    retrieved evidence supports generated claims.",
+                "metadata": [
+                  {
+                    "source": "integration_test.pdf",
+                    "page": 2,
+                    "total_pages": 2,
+                    "chunk_index": 0,
+                    "chunk_total": 1,
+                    "reranker_score": 6.8852925300598145,
+                    "rrf_score": 0.03252247488101534
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "answer": "quantized base language model with trainable low-rank adapters",
+        "sources": [
+          {
+            "reranker_score": 6.8852925300598145,
+            "content": "Model Adaptation and Evidence Verification\n    QLoRA uses a quantized base language model with\n    trainable low-rank adapters.\n    The experimental model uses 4-bit NF4 quantization\n    with double quantization.\n    A cross-encoder reranker improves the ordering\n    of retrieved passages.\n    Natural Language Inference assesses whether\n    retrieved evidence supports generated claims.",
+            "source": "integration_test.pdf",
+            "page": 2,
+            "rrf_score": 0.03252247488101534
+          },
+          {
+            "reranker_score": -10.812066078186035,
+            "content": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+            "source": "integration_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03252247488101534
+          }
+        ],
+        "latency_ms": 1427.67
+      }
+    },
+    {
+      "request": {
+        "question": "Who won the 2022 FIFA World Cup?",
+        "mode": "base",
+        "top_k": 10,
+        "include_sources": true
+      },
+      "response": {
+        "mode": "base",
+        "verification_status": "abstained",
+        "verification": null,
+        "answer": "I could not find a sufficiently relevant answer in the provided documents.",
+        "sources": [
+          {
+            "reranker_score": -10.884601593017578,
+            "content": "Model Adaptation and Evidence Verification\n    QLoRA uses a quantized base language model with\n    trainable low-rank adapters.\n    The experimental model uses 4-bit NF4 quantization\n    with double quantization.\n    A cross-encoder reranker improves the ordering\n    of retrieved passages.\n    Natural Language Inference assesses whether\n    retrieved evidence supports generated claims.",
+            "source": "integration_test.pdf",
+            "page": 2,
+            "rrf_score": 0.03225806451612903
+          },
+          {
+            "reranker_score": -10.93455696105957,
+            "content": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+            "source": "integration_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03278688524590164
+          }
+        ],
+        "latency_ms": 1118.45
+      }
+    },
+    {
+      "request": {
+        "question": "What is the purpose of FAISS?",
+        "mode": "base",
+        "top_k": 10,
+        "include_sources": false
+      },
+      "response": {
+        "mode": "base",
+        "verification_status": "supported",
+        "verification": {
+          "score": 0.9181180000305176,
+          "claims": [
+            {
+              "hypothesis": "FAISS performs dense vector similarity search.",
+              "entailment": 0.9181180000305176,
+              "contradiction": 0.019540222361683846,
+              "neutral": 0.06234179437160492,
+              "evidence": {
+                "text": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+                "metadata": [
+                  {
+                    "source": "integration_test.pdf",
+                    "page": 1,
+                    "total_pages": 2,
+                    "chunk_index": 0,
+                    "chunk_total": 1,
+                    "reranker_score": 3.320215940475464,
+                    "rrf_score": 0.03278688524590164
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "answer": "FAISS performs dense vector similarity search.",
+        "sources": [],
+        "latency_ms": 806.2
+      }
+    }
+  ],
+  "upload": {
+    "message": "PDF uploaded and indexed successfully.",
+    "filename": "f193cde0a2b14ba592969b65fc13b7ce_upload_test.pdf",
+    "chunks_indexed": 1
+  },
+  "upload_queries": [
+    {
+      "question": "What is the name of the experimental retrieval system?",
+      "expected": "Orion-742",
+      "correct": true,
+      "response": {
+        "mode": "base",
+        "verification_status": "supported",
+        "verification": {
+          "score": 0.9818689227104187,
+          "claims": [
+            {
+              "hypothesis": "Orion-742",
+              "entailment": 0.9818689227104187,
+              "contradiction": 0.006132523994892836,
+              "neutral": 0.011998549103736877,
+              "evidence": {
+                "text": "The experimental retrieval system is named Orion-742.\nOrion-742 processes 320 documents per batch.",
+                "metadata": [
+                  {
+                    "source": "f193cde0a2b14ba592969b65fc13b7ce_upload_test.pdf",
+                    "page": 1,
+                    "total_pages": 1,
+                    "chunk_index": 0,
+                    "chunk_total": 1,
+                    "reranker_score": 8.951470375061035,
+                    "rrf_score": 0.03278688524590164
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "answer": "Orion-742",
+        "sources": [
+          {
+            "reranker_score": 8.951470375061035,
+            "content": "The experimental retrieval system is named Orion-742.\nOrion-742 processes 320 documents per batch.",
+            "source": "f193cde0a2b14ba592969b65fc13b7ce_upload_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03278688524590164
+          },
+          {
+            "reranker_score": -0.8626809120178223,
+            "content": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+            "source": "integration_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03200204813108039
+          },
+          {
+            "reranker_score": -1.4341825246810913,
+            "content": "Model Adaptation and Evidence Verification\n    QLoRA uses a quantized base language model with\n    trainable low-rank adapters.\n    The experimental model uses 4-bit NF4 quantization\n    with double quantization.\n    A cross-encoder reranker improves the ordering\n    of retrieved passages.\n    Natural Language Inference assesses whether\n    retrieved evidence supports generated claims.",
+            "source": "integration_test.pdf",
+            "page": 2,
+            "rrf_score": 0.03200204813108039
+          }
+        ],
+        "latency_ms": 691.1
+      }
+    },
+    {
+      "question": "How many documents does Orion-742 process per batch?",
+      "expected": "320",
+      "correct": true,
+      "response": {
+        "mode": "base",
+        "verification_status": "supported",
+        "verification": {
+          "score": 0.8000839948654175,
+          "claims": [
+            {
+              "hypothesis": "320",
+              "entailment": 0.8000839948654175,
+              "contradiction": 0.10456929355859756,
+              "neutral": 0.09534672647714615,
+              "evidence": {
+                "text": "The experimental retrieval system is named Orion-742.\nOrion-742 processes 320 documents per batch.",
+                "metadata": [
+                  {
+                    "source": "f193cde0a2b14ba592969b65fc13b7ce_upload_test.pdf",
+                    "page": 1,
+                    "total_pages": 1,
+                    "chunk_index": 0,
+                    "chunk_total": 1,
+                    "reranker_score": 9.825630187988281,
+                    "rrf_score": 0.03278688524590164
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "answer": "320",
+        "sources": [
+          {
+            "reranker_score": 9.825630187988281,
+            "content": "The experimental retrieval system is named Orion-742.\nOrion-742 processes 320 documents per batch.",
+            "source": "f193cde0a2b14ba592969b65fc13b7ce_upload_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03278688524590164
+          },
+          {
+            "reranker_score": -10.927239418029785,
+            "content": "Scientific Retrieval-Augmented Generation\n    Retrieval-Augmented Generation combines document\n    retrieval with language model generation.\n    FAISS performs dense vector similarity search.\n    BM25 performs lexical retrieval using term frequency\n    and inverse document frequency.\n    Reciprocal Rank Fusion combines ranked results\n    from multiple retrieval methods.",
+            "source": "integration_test.pdf",
+            "page": 1,
+            "rrf_score": 0.03225806451612903
+          },
+          {
+            "reranker_score": -11.404330253601074,
+            "content": "Model Adaptation and Evidence Verification\n    QLoRA uses a quantized base language model with\n    trainable low-rank adapters.\n    The experimental model uses 4-bit NF4 quantization\n    with double quantization.\n    A cross-encoder reranker improves the ordering\n    of retrieved passages.\n    Natural Language Inference assesses whether\n    retrieved evidence supports generated claims.",
+            "source": "integration_test.pdf",
+            "page": 2,
+            "rrf_score": 0.031746031746031744
+          }
+        ],
+        "latency_ms": 511.24
+      }
+    }
+  ]
+}
