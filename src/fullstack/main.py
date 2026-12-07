@@ -10,6 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from .db import make_engine, make_sessions
 from .models import User
+from .conversations import conversation_router
 from .security import hash_password, verify_password, issue_token, read_token
 
 class Credentials(BaseModel):
@@ -50,7 +51,7 @@ def create_app(engine=None, secret=None):
 
     app = FastAPI(title='Scientific RAG — Account API', lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173'],
-                       allow_methods=['GET','POST'], allow_headers=['Authorization','Content-Type'])
+                       allow_methods=['GET','POST','PATCH','DELETE'], allow_headers=['Authorization','Content-Type'])
 
     def session():
         with app.state.sessions() as db:
@@ -104,6 +105,7 @@ def create_app(engine=None, secret=None):
     def me(user=Depends(current_user)):
         return user
 
+    app.include_router(conversation_router(session, current_user))
     return app
 
 app = create_app()
