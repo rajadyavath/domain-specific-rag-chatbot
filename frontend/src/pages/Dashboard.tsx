@@ -5,6 +5,7 @@ import type { InferenceHealth } from '../api/client'
 import { conversations } from '../api/conversations'
 import type { Conversation, ConversationDetail } from '../api/conversations'
 import { useAuth } from '../context/useAuth'
+import ResearchTools from '../components/ResearchTools'
 import MessageBubble from '../components/MessageBubble'
 
 export default function Dashboard() {
@@ -19,6 +20,7 @@ export default function Dashboard() {
   const [refresh, setRefresh] = useState(0)
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [working, setWorking] = useState(false)
   useEffect(() => {
     if (!token) return
     const controller = new AbortController()
@@ -100,13 +102,13 @@ export default function Dashboard() {
     <main className="workspace">
       <aside>
         <div className="brand">SR <span>Scientific RAG</span></div>
-        <button className="primary" disabled={busy} onClick={() => void change('create')}>+ New conversation</button>
-        <button disabled={busy} onClick={() => selectConversation(null)}>Workspace overview</button>
+        <button className="primary" disabled={busy || working} onClick={() => void change('create')}>+ New conversation</button>
+        <button disabled={busy || working} onClick={() => selectConversation(null)}>Workspace overview</button>
         <p className="eyebrow">CHAT HISTORY</p>
         <nav className="chat-list" aria-label="Conversations">
           {items.length === 0 && <small>No conversations yet.</small>}
           {items.map(chat => (
-            <button key={chat.id} disabled={busy} aria-current={selected === chat.id ? 'page' : undefined}
+            <button key={chat.id} disabled={busy || working} aria-current={selected === chat.id ? 'page' : undefined}
               className={selected === chat.id ? 'nav-active' : ''} onClick={() => selectConversation(chat.id)}>
               {chat.title}
             </button>
@@ -118,8 +120,8 @@ export default function Dashboard() {
         <header>
           <div><p className="eyebrow">RESEARCH WORKSPACE</p><h1>{selected === null ? 'Workspace overview' : detail?.title ?? 'Conversation'}</h1></div>
           <div className="chat-actions">
-            {selected !== null && <><button disabled={busy || !detail} onClick={() => void change('rename')}>Rename</button><button disabled={busy || !detail} onClick={() => void change('delete')}>Delete</button></>}
-            <button disabled={busy} onClick={refreshWorkspace}>Refresh</button>
+            {selected !== null && <><button disabled={busy || working || !detail} onClick={() => void change('rename')}>Rename</button><button disabled={busy || working || !detail} onClick={() => void change('delete')}>Delete</button></>}
+            <button disabled={busy || working} onClick={refreshWorkspace}>Refresh</button>
           </div>
         </header>
         {error && <p role="alert" className="error">{error}</p>}
@@ -139,11 +141,10 @@ export default function Dashboard() {
             ) : <p>History not loaded.</p>}
           </section>
         )}
-        <section className="notice generation-notice">
-          <h2>Question answering</h2>
-          <p>{inference?.status === 'unavailable' ? 'Inference unavailable — no model provider configured.' : 'Generation status: ' + (inference?.status ?? 'not confirmed')}</p>
-          <small>Question submission and PDF controls will be added in the next frontend stages.</small>
-        </section>
+        {token && <ResearchTools token={token} selected={selected} modes={modes}
+          ready={!loading && detail?.id === selected} busy={busy} onWorking={setWorking}
+          onSent={refreshWorkspace} onUnauthorized={logout} />}
+
       </section>
     </main>
   )
