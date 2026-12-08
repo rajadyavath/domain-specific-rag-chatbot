@@ -13,6 +13,8 @@ from .models import User
 from .conversations import conversation_router
 from .documents import document_router
 from .retrieval import retrieval_router
+from .chat import chat_router
+from .inference import InferenceService
 from .security import hash_password, verify_password, issue_token, read_token
 
 class Credentials(BaseModel):
@@ -35,7 +37,8 @@ class TokenResponse(BaseModel):
 
 bearer = HTTPBearer(auto_error=False)
 
-def create_app(engine=None, secret=None):
+def create_app(engine=None, secret=None, provider=None, inference_timeout=60):
+    inference = InferenceService(provider, inference_timeout)
     @asynccontextmanager
     async def lifespan(app):
         key = secret or os.environ.get('JWT_SECRET', '')
@@ -48,6 +51,7 @@ def create_app(engine=None, secret=None):
         try:
             yield
         finally:
+            inference.close()
             if engine is None:
                 db_engine.dispose()
 
@@ -110,6 +114,7 @@ def create_app(engine=None, secret=None):
     app.include_router(conversation_router(session, current_user))
     app.include_router(document_router(session, current_user))
     app.include_router(retrieval_router(session, current_user))
+    app.include_router(chat_router(session, current_user, inference))
     return app
 
 app = create_app()

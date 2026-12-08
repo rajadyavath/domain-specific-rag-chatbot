@@ -76,16 +76,41 @@ class SearchInput(BaseModel):
     top_k: int = Field(default=10, ge=1, le=20)
 
 
+_engine = None
+
+
+def get_engine():
+    global _engine
+    if _engine is None or not isinstance(_engine, RetrievalEngine):
+        _engine = RetrievalEngine()
+    return _engine
+
+
+def retrieve_private(db, user, body):
+    if not body.question.strip():
+        raise HTTPException(422, 'Question required')
+    with index_lock:
+        docs = db.scalars(select(Document).where(Document.user_id == user.id, Document.status == 'indexed').order_by(Document.id)).all()
+        rows, vectors = [], []
+        try:
+            for doc in docs:
+                payload = json.loads(index_path(doc).read_text(encoding='utf-8'))
+                if payload['sha256'] != doc.sha256 or len(payload['rows']) != len(payload['vectors']):
+                    raise ValueError('Invalid index')
+                if len(rows) + len(payload['rows']) > MAX_CHUNKS:
+                    raise HTTPException(413, 'Corpus chunk limit exceeded')
+                rows.extend({'content': r['content'], 'page': r['page'], 'document_id': doc.id, 'source': doc.original_filename} for r in payload['rows'])
+                vectors.extend(payload['vectors'])
+            results = get_engine().search(body.question, rows, vectors, body.top_k) if rows else []
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(503, 'Retrieval unavailable; reindex documents if necessary')
+        return results
+
+
 def retrieval_router(session, current_user):
     router = APIRouter(tags=['Retrieval'])
-    engine = None
-
-    def get_engine():
-        nonlocal engine
-        if engine is None:
-            engine = RetrievalEngine()
-        return engine
-
     @router.post('/documents/{document_id}/index')
     def build(document_id: int, user=Depends(current_user), db=Depends(session)):
         with index_lock:
@@ -120,25 +145,6 @@ def retrieval_router(session, current_user):
 
     @router.post('/retrieve')
     def retrieve(body: SearchInput, user=Depends(current_user), db=Depends(session)):
-        if not body.question.strip():
-            raise HTTPException(422, 'Question required')
-        with index_lock:
-            docs = db.scalars(select(Document).where(Document.user_id == user.id, Document.status == 'indexed').order_by(Document.id)).all()
-            rows, vectors = [], []
-            try:
-                for doc in docs:
-                    payload = json.loads(index_path(doc).read_text(encoding='utf-8'))
-                    if payload['sha256'] != doc.sha256 or len(payload['rows']) != len(payload['vectors']):
-                        raise ValueError('Invalid index')
-                    if len(rows) + len(payload['rows']) > MAX_CHUNKS:
-                        raise HTTPException(413, 'Corpus chunk limit exceeded')
-                    rows.extend({'content': r['content'], 'page': r['page'], 'document_id': doc.id, 'source': doc.original_filename} for r in payload['rows'])
-                    vectors.extend(payload['vectors'])
-                results = get_engine().search(body.question, rows, vectors, body.top_k) if rows else []
-            except HTTPException:
-                raise
-            except Exception:
-                raise HTTPException(503, 'Retrieval unavailable; reindex documents if necessary')
-            return {'results': results}
+        return {'results': retrieve_private(db, user, body)}
 
     return router
