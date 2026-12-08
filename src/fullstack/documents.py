@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from pypdf import PdfReader
 from sqlalchemy import select
 from .models import Document
+from .retrieval import index_lock, remove_index
 
 MAX_BYTES = 20 * 1024 * 1024
 
@@ -98,12 +99,14 @@ def document_router(session, current_user):
 
     @router.delete('/{document_id}', status_code=204, response_class=Response)
     def delete(document_id: int, user=Depends(current_user), db=Depends(session)):
-        doc = owned(db, user, document_id)
-        path = path_for(user.id, doc.storage_key)
-        # Remove authorization first; failed file cleanup leaves an inaccessible orphan.
-        db.delete(doc)
-        db.commit()
-        path.unlink(missing_ok=True)
-        return Response(status_code=204)
+        with index_lock:
+            doc = owned(db, user, document_id)
+            path = path_for(user.id, doc.storage_key)
+            # Remove authorization first; failed file cleanup leaves an inaccessible orphan.
+            db.delete(doc)
+            db.commit()
+            path.unlink(missing_ok=True)
+            remove_index(doc)
+            return Response(status_code=204)
 
     return router

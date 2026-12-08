@@ -12,6 +12,7 @@ from .db import make_engine, make_sessions
 from .models import User
 from .conversations import conversation_router
 from .documents import document_router
+from .retrieval import retrieval_router
 from .security import hash_password, verify_password, issue_token, read_token
 
 class Credentials(BaseModel):
@@ -108,6 +109,7 @@ def create_app(engine=None, secret=None):
 
     app.include_router(conversation_router(session, current_user))
     app.include_router(document_router(session, current_user))
+    app.include_router(retrieval_router(session, current_user))
     return app
 
 app = create_app()
