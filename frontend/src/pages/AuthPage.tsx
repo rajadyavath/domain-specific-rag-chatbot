@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 export default function AuthPage({ register = false }: { register?: boolean }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
