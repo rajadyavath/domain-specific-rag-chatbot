@@ -2,6 +2,64 @@
 
 A scientific PDF question-answering system combining hybrid retrieval, cross-encoder reranking, Gemma 2 2B Instruct and advisory natural language inference (NLI). Includes a trained-adapter workflow and a FastAPI REST interface.
 
+## Full-stack application
+
+The local research workspace provides JWT authentication, Argon2 password hashing, PostgreSQL persistence, private PDF management, conversation history and hybrid document retrieval. The React/TypeScript/Vite frontend is served by Nginx, which proxies requests to FastAPI.
+
+![Actual Docker retrieval screenshot](docs/evidence/docker-rag-retrieval.png)
+
+The screenshot shows real retrieval from a synthetic battery research PDF, not a generated answer. The relevant passage ranked first (6.68), ahead of unrelated aerodynamics evidence (-11.43). These are reranker scores, not accuracy percentages.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    U[Browser] --> R[React workspace]
+    R --> N[Nginx]
+    N --> F[FastAPI]
+    F --> A[JWT authentication]
+    A --> D[PostgreSQL]
+    A --> P[Private PDF storage]
+    P --> C[Extraction and chunking]
+    C --> V[MiniLM and FAISS]
+    C --> B[BM25]
+    V --> H[Reciprocal rank fusion]
+    B --> H
+    H --> X[Cross-encoder reranking]
+    X --> S[Ranked evidence and page references]
+    S --> R
+    F -. Unconfigured provider interface .-> G[Generation API]
+    subgraph Separate_GPU_Experiment
+        M[Gemma 2 base model] --> L[QLoRA adapter]
+    end
+```
+
+### Validation
+
+| Check | Result |
+|---|---|
+| Full-stack regression tests | 14 passed, 3 warnings |
+| Earlier GPU experiment regression tests | 30 passed separately |
+| Frontend lint | 0 warnings, 0 errors |
+| Frontend production build | Passed |
+| Linux backend imports and startup | Passed |
+| PostgreSQL and Alembic | Connected; 0002_documents head |
+| Nginx and frontend HTTP | Passed; HTTP 200 |
+| Docker evidence retrieval | Passed |
+
+### Local deployment
+
+See the [Docker deployment guide](docs/docker-deployment.md). The validated application runs at http://localhost:8080 with CPU retrieval and an existing PostgreSQL container on an external Docker network.
+
+- `frontend/`: React research workspace.
+- `src/fullstack/`: authentication, database, documents, conversations, retrieval and inference interfaces.
+- `migrations_fullstack/`: Alembic migrations.
+- `tests/fullstack/`: full-stack tests.
+- `compose.yaml` and `deploy/`: container configuration.
+
+Live Gemma generation is not connected to the Docker application. Generation API tests use an injected test provider; real base and QLoRA inference were validated separately in GPU notebooks. The lightweight frontend image uses locally compiled assets; the original multi-stage build remains unverified. Public hosting, fresh-machine installation, production concurrency and comprehensive security auditing remain unvalidated.
+
+
 ## Highlights
 
 - PDF ingestion, 512-character chunks with 64-character overlap and page metadata.
@@ -110,7 +168,7 @@ python -m pytest tests -v
 
 NLI status is advisory and returned sources are retrieved context, not guaranteed verified citations. Fine-tuned mode has excessive abstention and can hallucinate. The final test questions were reused across experiments; the benchmark is paper-scoped, not corpus-wide. Production concurrency, public deployment and cold API model loading are not independently validated. The saved adapter and full training/evaluation artifacts are maintained separately. Historical scripts and deployment examples may require updates.
 
-Keep credentials, private PDFs, model weights and generated indexes out of Git. Load only trusted FAISS indexes. Add authentication, rate limits and storage controls before public deployment.
+Keep credentials, private PDFs, model weights and generated indexes out of Git. Load only trusted FAISS indexes. The full-stack application includes authentication and private storage controls; additional security hardening, rate limits and production testing are required before public deployment.
 
 ## Acknowledgements
 
