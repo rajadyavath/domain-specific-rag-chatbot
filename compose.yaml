@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.fullstack
+    env_file: .env.docker
+    environment:
+      DOCUMENT_STORAGE_DIR: /storage/documents
+      INDEX_STORAGE_DIR: /storage/indexes
+      HF_HOME: /hf
+      HF_HUB_CACHE: /hf/hub
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    volumes:
+      - D:/AI/private-documents:/storage/documents
+      - D:/AI/private-indexes:/storage/indexes
+      - D:/AI/huggingface/hub:/hf/hub:ro
+    networks:
+      - default
+      - existing-db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+networks:
+  existing-db:
+    external: true
+    name: scientific-rag-network

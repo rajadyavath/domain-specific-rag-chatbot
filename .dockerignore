@@ -1,0 +1,16 @@
+**/.git
+**/.venv
+**/venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.env*
+**/*.pdf
+**/*.zip
+**/*.safetensors
+**/*.gguf
+**/models
+**/indexes
+notebooks
+results

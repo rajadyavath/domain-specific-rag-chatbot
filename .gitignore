@@ -29,3 +29,14 @@ data/**/*.pdf
 data/**/*.json
 .env.*
 !.env.example
+
+# Full-stack development
+.venv/
+venv/
+node_modules/
+frontend/dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+!.env.docker.example

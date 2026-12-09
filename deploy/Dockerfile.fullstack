@@ -1,0 +1,10 @@
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+COPY requirements-fullstack-lock.txt /tmp/windows-lock.txt
+RUN python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.4.1+cpu && grep -viE '^(torch|win32_setctime|PyMuPDFb|colorama)==' /tmp/windows-lock.txt > /tmp/linux-lock.txt && python -m pip install -r /tmp/linux-lock.txt && python -m pip check
+COPY src ./src
+COPY migrations_fullstack ./migrations_fullstack
+COPY alembic-fullstack.ini .
+CMD ["python", "-m", "uvicorn", "src.fullstack.main:app", "--host", "0.0.0.0", "--port", "8004", "--workers", "1"]
